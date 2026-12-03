@@ -15,3 +15,7 @@ path = "src/lib.rs"
 [[bench]]
 name = "day01"
 harness = false
+
+[[bench]]
+name = "day02"
+harness = false

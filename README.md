@@ -36,6 +36,7 @@ startpunt. Klik op een dag voor de uitleg bovenaan de code.
 | Dag | Parse | Part 1 | Part 2 |
 |---|---|---|---|
 | [01](src/day01.rs) | 6,0 µs | 9,2 µs | 9,2 µs |
+| [02](src/day02.rs) | 68 ns | 6,3 µs | 4,1 µs |
 
 ## Zelf draaien
 

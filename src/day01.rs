@@ -1,41 +1,45 @@
-//! # Dag 1
+//! # Dag 1: Dusty Shed
 //!
-//! **Kernconcepten:** counting array, binary search (gesorteerd invoegen)
+//! Ook te lezen in `docs/day01/README.md`.
 //!
-//! ## Aanpak
-//! Eerst tel ik hoe vaak elk ID voorkomt. Daarna zet ik alle ID's die minstens één keer voorkomen
-//! in een lijst die gesorteerd is op die telling. Part 1 gebruikt de drie ID's die het vaakst
-//! voorkomen, part 2 de drie die het minst vaak voorkomen.
+//! **Kernconcepten:** counting array, byte-parsing, binary search (gesorteerd invoegen)
 //!
-//! ## Waarom zo?
+//! ## Het probleem
+//! De input is een lijst ID's, één per regel, en veel ID's komen meerdere keren voor. Part 1 vraagt
+//! naar de drie ID's die het vaakst voorkomen, part 2 naar de drie die het minst vaak voorkomen. De
+//! naïeve aanpak is elk ID opzoeken in een hashmap, daarna de hele lijst sorteren en de uiteinden
+//! pakken.
+//!
+//! ## Mijn stappen
+//!
+//! ### 1. Getallen lezen op byte-niveau
+//! `parse_input` leest de input byte voor byte in plaats van met een standaard string-naar-getal
+//! functie. In de ASCII-tabel zijn de cijfers `'0'` t/m `'9'` de waarden `0x30` t/m `0x39`, dus met
+//! `byte & 0x0F` houd je precies het cijfer over. Per cijfer doe je `getal * 10 + cijfer`. Dat is
+//! ongeveer 3,5× sneller dan de standaard string-naar-getal functie. Een variant die uitgaat van precies 3 cijfers per regel was
+//! nog ~0,6 µs sneller, maar werkt niet op het voorbeeld uit de puzzeltekst (2 cijfers). Dat
+//! verschil vond ik de generieke oplossing waard.
+//!
+//! ### 2. Tellen in een vaste array
 //! De voor de hand liggende aanpak is een hashmap van ID naar telling. Omdat alle ID's onder de
 //! 1000 liggen, gebruik ik in plaats daarvan een vaste array van 1000 vakjes: elk ID ís zijn eigen
 //! index. Tellen is dan één keer door de input, zonder hashen en zonder geheugen aan te vragen
 //! tijdens het tellen.
 //!
-//! Het inlezen doe ik op byte-niveau in plaats van met een standaard string-naar-getal functie.
-//! In de ASCII-tabel zijn de cijfers `'0'` t/m `'9'` de waarden `0x30` t/m `0x39`, dus met
-//! `byte & 0x0F` houd je precies het cijfer over. Per cijfer doe je `getal * 10 + cijfer`. Dat is
-//! ongeveer 3,5× sneller dan `parse()`. Een variant die uitgaat van precies 3 cijfers per regel was
-//! nog ~0,6 µs sneller, maar werkt niet op het voorbeeld uit de puzzeltekst (2 cijfers). Dat
-//! verschil vond ik de generieke oplossing waard.
+//! ### 3. Gesorteerd invoegen met binary search
+//! `build_sorted_list` loopt de telling-array af en zet elk ID dat minstens één keer voorkomt op de
+//! juiste plek in een lijst die gesorteerd is op telling. `recursive_binary_search` vindt die plek:
+//! steeds het midden bekijken en de helft wegstrepen kost ongeveer 10 stappen bij 1000 elementen, in
+//! plaats van tot 1000 stappen als je de lijst van voor naar achter doorloopt. Part 1 pakt de drie
+//! achteraan, part 2 de drie vooraan.
 //!
-//! Bij het sorteren zoek ik voor elk ID met binary search de plek waar het in de lijst hoort.
-//! Steeds het midden bekijken en de helft wegstrepen kost ongeveer 10 stappen bij 1000
-//! elementen, in plaats van tot 1000 stappen als je de lijst van voor naar achter doorloopt.
-//!
-//! Je kunt ook alleen de top 3 en de bodem 3 bijhouden. Ik kies bewust voor een volledig
-//! gesorteerde lijst: dan werkt de oplossing nog als de vraag verandert naar "de top 5" of
-//! "de mediaan".
-//!
-//! Ik heb ook een `VecDeque` (ring buffer) overwogen. Die schuift bij invoegen alleen de kortste
-//! kant op in plaats van alles rechts ervan. De cijfers konden dat niet onderbouwen: met criterion
-//! was de `Vec` zo'n 12% sneller. Bij hooguit 1000 ID's is opschuiven goedkoop, en de extra
-//! controle die een `VecDeque` bij elke lookup in de binary search doet, kost meer dan het oplevert.
-//!
-//! ## Waar kijken
-//! - [`build_sorted_list`]: loopt de telling-array af en voegt elk ID op de juiste plek in.
-//! - [`recursive_binary_search`]: vindt die plek door het zoekgebied steeds te halveren.
+//! ### 4. Wat ik bewust niet heb gedaan
+//! Je kunt ook alleen de top 3 en de bodem 3 bijhouden. Ik kies voor een volledig gesorteerde lijst:
+//! dan werkt de oplossing nog als de vraag verandert naar "de top 5" of "de mediaan". Ik heb ook een
+//! ring buffer (deque) overwogen, die bij invoegen alleen de kortste kant opschuift. Gemeten was de
+//! gewone groeiende array zo'n 12% sneller: bij hooguit 1000 ID's is opschuiven goedkoop, en de extra
+//! rekenstap die een ring buffer bij elke lookup in de binary search doet (de positie omrekenen rond
+//! het einde van de buffer), kost meer dan het oplevert.
 //!
 //! ## Timing (`cargo bench`, mediaan)
 //! Parse: 6,0 µs · Part 1: 9,2 µs · Part 2: 9,2 µs

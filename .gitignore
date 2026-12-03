@@ -1,3 +1,5 @@
 /target
 /inputs/**
 !/inputs/.gitkeep
+__pycache__/
+/media

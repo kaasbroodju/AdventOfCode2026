@@ -1,6 +1,8 @@
 use std::fs;
 
 pub mod day01;
+pub mod day02;
+pub mod day03;
 
 /// Generic trait for Advent of Code day solutions
 pub trait Day<T, U: std::fmt::Debug> {

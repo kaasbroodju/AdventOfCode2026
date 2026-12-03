@@ -1,8 +1,10 @@
 use aoc::Day;
 use aoc::day01::Day01;
+use aoc::day02::Day02;
+use aoc::day03::Day03;
 
 fn main() {
-    const DAY: u8 = 1;
+    const DAY: u8 = 3;
 
     // Optioneel: `cargo run -- <dag>` overschrijft DAY
     let day: u8 = std::env::args()
@@ -22,6 +24,8 @@ fn main() {
 
     match day {
         1 => Day01.solve(&file_path),
+        2 => Day02.solve(&file_path),
+        3 => Day03.solve(&file_path),
         _ => eprintln!("Day {} is not implemented yet", day),
     }
 }
